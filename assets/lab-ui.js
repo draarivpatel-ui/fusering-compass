@@ -93,7 +93,7 @@ async function init() {
   const chartSF = $("#chart-sf"), readoutSF = $("#chart-sf-readout");
   const CW = 660, CH = 400, PL = 64, PT = 16, PR = 14, PB = 44;
   const pw = CW - PL - PR, ph = CH - PT - PB;
-  const xOf = (load) => PL + ((load - 10) / (150 - 10)) * pw;
+  const xOf = (load) => PL + ((load - L.LOAD_MIN) / (L.LOAD_MAX - L.LOAD_MIN)) * pw;
   const LOG_MIN = 1, LOG_MAX = 1000;
   const yOf = (sf) => PT + ph - ((Math.log10(Math.max(sf, LOG_MIN)) - 0) / Math.log10(LOG_MAX)) * ph;
 

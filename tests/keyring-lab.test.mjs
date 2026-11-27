@@ -239,6 +239,26 @@ test('safety factor doubles when tensile strength doubles', () => {
   const b = lab.lugSafety(lug, 100, 30);
   near(b.sf, 2 * a.sf, 1e-9);
 });
+
+test('lugSafety rejects zero, negative and non-finite loads instead of dividing by them', () => {
+  const lug = lab.lugMetrics(model);
+  for (const bad of [0, -1, NaN, Infinity, -Infinity]) {
+    assert.throws(() => lab.lugSafety(lug, 50, bad), RangeError);
+  }
+  for (const bad of [0, -50, NaN, Infinity]) {
+    assert.throws(() => lab.lugSafety(lug, bad, 30), RangeError);
+  }
+  for (const key of ['netArea', 'shearArea', 'bearingArea']) {
+    assert.throws(() => lab.lugSafety({ ...lug, [key]: 0 }, 50, 30), RangeError);
+  }
+});
+
+test('load chart x scale starts at the same lower bound as the state codec and inputs', () => {
+  const src = labuiSrc;
+  assert.match(src, /load - L\.LOAD_MIN/);
+  assert.match(src, /L\.LOAD_MAX - L\.LOAD_MIN/);
+  assert.equal(src.includes('load - 10'), false, 'chart must not hard-code a different lower clamp');
+});
 test('sweep uses the 10 to 150 N grid with at least 10 points', () => {
   assert.ok(lab.LOADS.length >= 10);
   assert.equal(lab.LOADS[0], 10);

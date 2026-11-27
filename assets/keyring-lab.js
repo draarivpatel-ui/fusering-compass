@@ -335,6 +335,12 @@ export function minMargin(margins) {
 
 // Lug stress and safety factors for a process at a pull load (newtons).
 export function lugSafety(lug, tensile, loadN) {
+  if (!lug || typeof lug !== "object") throw new TypeError("lugSafety: lug metrics object required");
+  for (const k of ["netArea", "shearArea", "bearingArea"]) {
+    if (!Number.isFinite(lug[k]) || lug[k] <= 0) throw new RangeError(`lugSafety: ${k} must be positive and finite`);
+  }
+  if (!Number.isFinite(tensile) || tensile <= 0) throw new RangeError("lugSafety: tensile strength must be positive and finite");
+  if (!Number.isFinite(loadN) || loadN <= 0) throw new RangeError("lugSafety: load must be positive and finite");
   const shear = tensile * SHEAR_RATIO;
   const sfNet = (tensile * lug.netArea) / loadN;
   const sfShear = (shear * lug.shearArea) / loadN;

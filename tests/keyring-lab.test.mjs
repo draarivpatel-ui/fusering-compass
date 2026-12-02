@@ -259,6 +259,12 @@ test('load chart x scale starts at the same lower bound as the state codec and i
   assert.match(src, /L\.LOAD_MAX - L\.LOAD_MIN/);
   assert.equal(src.includes('load - 10'), false, 'chart must not hard-code a different lower clamp');
 });
+test('range input throttles history writes instead of calling replaceState per input event', () => {
+  assert.match(labuiSrc, /setLoad\(loadRange\.value, false\)/);
+  assert.match(labuiSrc, /setTimeout\(commitState,\s*180\)/);
+  assert.equal(labuiSrc.includes('loadRange.addEventListener("input", () => setLoad(loadRange.value))'), false);
+});
+
 test('sweep uses the 10 to 150 N grid with at least 10 points', () => {
   assert.ok(lab.LOADS.length >= 10);
   assert.equal(lab.LOADS[0], 10);

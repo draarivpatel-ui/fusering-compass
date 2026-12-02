@@ -50,7 +50,15 @@ async function init() {
     state.l = Math.min(L.LOAD_MAX, Math.max(L.LOAD_MIN, n));
     if (commit) commitState(); else render();
   };
-  loadRange.addEventListener("input", () => setLoad(loadRange.value));
+  let hashTimer = null;
+  const scheduleCommitState = () => {
+    clearTimeout(hashTimer);
+    hashTimer = setTimeout(commitState, 180);
+  };
+  loadRange.addEventListener("input", () => {
+    setLoad(loadRange.value, false);
+    scheduleCommitState();
+  });
   loadNum.addEventListener("change", () => setLoad(loadNum.value));
   procSel.addEventListener("change", () => { state.p = procSel.value; commitState(); });
 

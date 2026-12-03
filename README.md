@@ -2,7 +2,7 @@
 
 Custom 2D SVG vector to 3D parametric CAD keyring modeled with OpenCascade (`build123d`).
 
-Live inspector: https://aariv.me/fusering-compass/
+Live inspector: https://aariv.xyz/fusering-compass/
 
 - Dimensions: `62.5 mm x 54.0 mm x 4.5 mm` (under the 80x80x6mm maximum).
 - Flat bottom base (`Z = 0.0 mm` to `3.0 mm`) with `1.5 mm` raised astrolabe compass vector relief (`Z = 3.0 mm` to `4.5 mm`).

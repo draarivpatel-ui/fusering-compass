@@ -11,6 +11,39 @@ const PROC_COLOR = {
 
 const fmt = (v, d = 2) => (+v).toFixed(d);
 
+let judgeDemoRunner = null;
+
+function judgeText(id, text) {
+  const node = $(`#${id}`);
+  if (node) node.textContent = text;
+}
+
+function judgeDemoFail(message) {
+  judgeText("judge-summary", `Judge demo could not complete: ${message}`);
+  judgeText("judge-scenario", "unavailable");
+  judgeText("judge-sf", "unavailable");
+  judgeText("judge-mass", "unavailable");
+  judgeText("judge-compare", "unavailable");
+  judgeText("judge-digest", "unavailable");
+  const verdict = $("#judge-verdict");
+  if (verdict) {
+    verdict.classList.remove("judge-verdict-pass");
+    verdict.classList.add("judge-verdict-check");
+    verdict.textContent = "engine unavailable";
+  }
+}
+
+const judgeDemoButton = $("#judge-demo");
+if (judgeDemoButton) {
+  judgeDemoButton.addEventListener("click", () => {
+    if (!judgeDemoRunner) {
+      judgeDemoFail("the measured DFM engine is still loading");
+      return;
+    }
+    judgeDemoRunner();
+  });
+}
+
 function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = h("a", { href: url, download: name, style: "display:none" });
@@ -74,6 +107,45 @@ async function init() {
     if (enc) history.replaceState(null, "", enc);
     render();
   }
+
+  judgeDemoRunner = () => {
+    const btn = $("#judge-demo");
+    if (btn) { btn.disabled = true; btn.textContent = "Computing proof..."; }
+    try {
+      state.p = "sla";
+      state.l = L.LOAD_MAX;
+      state.t = null;
+      commitState();
+
+      const selectedProc = L.processByKey(state.p);
+      const baselineProc = L.processByKey("pla");
+      const selected = L.processMetrics(model, selectedProc, state.l);
+      const baseline = L.processMetrics(model, baselineProc, state.l);
+      const brief = L.briefFor(model, state);
+      const pass = selected.sf >= 2 && selected.minMargin.value > 0 && selected.fidelity.rating !== "poor";
+      const sfRatio = baseline.sf > 0 ? selected.sf / baseline.sf : 0;
+      const massPct = baseline.massG > 0 ? (selected.massG / baseline.massG) * 100 : 0;
+
+      judgeText("judge-summary", "Real DFM engine pass complete: the carabiner-yank scenario is selected in the lab below with a fresh digest-stamped brief.");
+      judgeText("judge-scenario", `${selected.proc.label}, ${fmt(state.l, 0)} N pull`);
+      judgeText("judge-sf", `${fmt(selected.sf, 1)} by ${selected.mode}`);
+      judgeText("judge-mass", `${fmt(selected.massG, 2)} g, ${selected.fidelity.rating} relief (${fmt(selected.fidelity.score, 1)}x)`);
+      judgeText("judge-compare", `${sfRatio.toFixed(2)}x PLA governing SF at ${massPct.toFixed(1)}% of PLA mass`);
+      judgeText("judge-digest", `sha256 ${brief.digest.slice(0, 16)}...`);
+      const verdict = $("#judge-verdict");
+      if (verdict) {
+        verdict.classList.remove("judge-verdict-pass", "judge-verdict-check");
+        verdict.classList.add(pass ? "judge-verdict-pass" : "judge-verdict-check");
+        verdict.textContent = pass
+          ? `PASS: SF ${fmt(selected.sf, 1)} meets the 2.0 screen with positive margins`
+          : `CHECK: SF ${fmt(selected.sf, 1)}, margin or fidelity needs review`;
+      }
+    } catch (err) {
+      judgeDemoFail(err && err.message ? err.message : "unknown engine error");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Run 30s Judge Demo"; }
+    }
+  };
 
   /* ---------- comparator table ---------- */
   const rowsEl = $("#lab-proc-rows");
@@ -347,6 +419,7 @@ async function init() {
 
 init().catch((err) => {
   console.warn("DFM lab unavailable:", err);
+  judgeDemoFail(err && err.message ? err.message : "the measured DFM engine could not load");
   const note = $("#lab-unavail");
   if (note) note.hidden = false;
 });

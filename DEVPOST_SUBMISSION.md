@@ -9,14 +9,13 @@ FuseRing Compass turns an astrolabe-inspired keyring design into a measured para
 - Live Demo: https://aariv.xyz/fusering-compass/
 - Repository: https://github.com/draarivpatel-ui/fusering-compass
 
-## 60-second judge demo script
+## 30-second judge demo script
 
-- 0-10 seconds: Open the live demo. Point to the **Size**, **Key hole**, and **Solid valid** tiles: the measured model is 62.5 x 54.0 x 4.5 mm with a 6.5 mm through-hole and one valid solid.
-- 10-20 seconds: Switch between the **3D** and **Plan** tabs. In 3D, use **Iso**, **Top**, **Front**, **Side**, and **Wireframe**; drag to orbit and scroll to zoom. In Plan, point out the measured outline and hole label.
-- 20-30 seconds: Move to **Limits**. The table compares measured length, width, height, and hole diameter against the 80 x 80 x 6 mm envelope and 5 mm minimum hole, with explicit margins.
-- 30-42 seconds: In **DFM and lug mechanics lab**, drag **Carabiner pull load** to 90 N or type 90 in the number field. Choose **CNC 6061-T6 Aluminum** in **Process**. The six-process table, load-vs-safety-factor chart, and z-layer mass chart update together.
-- 42-52 seconds: Click **Verify digest**, then **1-unit tamper demo**. The first reports that the recomputed SHA-256 equals the stamped digest; the second shows that a +1 N load change is detected.
-- 52-60 seconds: Click **Run self-tests**. The page reports 27/27 deterministic checks pass. Finish at **Downloads**, where STEP, STL, SVG, the generator script, and the reference render carry browser-computed SHA-256 values.
+- 0-5 seconds: Open the live demo and press **Run 30s Judge Demo** once. The button is above the fold and drives the measured DFM engine rather than a canned animation.
+- 5-12 seconds: Read the live proof card: it selects SLA tough resin at a 150 N carabiner pull, computes the governing safety factor and failure mode, mass, relief fidelity, PLA comparison, digest, and pass or check verdict.
+- 12-20 seconds: Move to **DFM and lug mechanics lab**. The same state is already selected, so the process row, load chart, z-layer chart, URL hash, and digest all carry the proof scenario.
+- 20-27 seconds: Compare the six-process table across polymer, resin, nylon, aluminum, and brass. Point out that every safety factor and mass value is recomputed from the STEP-measured lug and volume.
+- 27-30 seconds: Finish with **Verify digest** or **1-unit tamper demo**. If time remains, run the in-page self-tests, inspect the Limits table, orbit the 3D view, and open the digest-stamped downloads.
 
 ## Inspiration
 
